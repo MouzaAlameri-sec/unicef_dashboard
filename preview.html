@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>UNICEF Conference Coordination Dashboard</title>
+<style>
+  :root{
+    --navy:#15324b;
+    --blue:#1cabe2;
+    --light:#f4f8fb;
+    --mid:#dbe8f0;
+    --text:#22313f;
+    --muted:#687985;
+    --white:#ffffff;
+    --green:#2e8b57;
+    --amber:#c47b00;
+    --red:#b33a3a;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0;
+    font-family:Arial, Helvetica, sans-serif;
+    background:var(--light);
+    color:var(--text);
+  }
+  .shell{
+    display:grid;
+    grid-template-columns:250px 1fr;
+    min-height:100vh;
+  }
+  aside{
+    background:var(--navy);
+    color:#fff;
+    padding:26px 20px;
+  }
+  .brand{
+    font-size:22px;
+    font-weight:700;
+    line-height:1.2;
+    margin-bottom:8px;
+  }
+  .subbrand{
+    color:#b9d7e8;
+    font-size:13px;
+    line-height:1.5;
+    margin-bottom:30px;
+  }
+  nav button{
+    width:100%;
+    text-align:left;
+    border:0;
+    background:transparent;
+    color:#dceaf2;
+    padding:11px 12px;
+    margin:3px 0;
+    border-radius:7px;
+    cursor:pointer;
+    font-size:14px;
+  }
+  nav button.active, nav button:hover{
+    background:#214764;
+    color:#fff;
+  }
+  main{padding:28px}
+  .topbar{
+    display:flex;
+    justify-content:space-between;
+    gap:20px;
+    align-items:flex-start;
+    margin-bottom:22px;
+  }
+  h1{margin:0;font-size:28px;color:var(--navy)}
+  .subtitle{margin-top:7px;color:var(--muted);font-size:14px}
+  .badge{
+    background:#e8f5fb;
+    color:#126c97;
+    border:1px solid #cceaf7;
+    padding:8px 11px;
+    border-radius:999px;
+    font-size:12px;
+    white-space:nowrap;
+  }
+  .grid{display:grid;gap:16px}
+  .kpis{grid-template-columns:repeat(4, minmax(0,1fr));margin-bottom:18px}
+  .card{
+    background:var(--white);
+    border:1px solid var(--mid);
+    border-radius:12px;
+    padding:18px;
+    box-shadow:0 2px 8px rgba(24,55,75,.05);
+  }
+  .kpi-label{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+  .kpi-value{font-size:28px;font-weight:700;color:var(--navy);margin-top:7px}
+  .kpi-note{font-size:12px;color:var(--muted);margin-top:6px}
+  .two-col{grid-template-columns:1.35fr .9fr}
+  .section-title{font-size:16px;font-weight:700;color:var(--navy);margin:0 0 14px}
+  .event{
+    border:1px solid var(--mid);
+    border-radius:10px;
+    padding:14px;
+    margin-bottom:10px;
+  }
+  .event:last-child{margin-bottom:0}
+  .event-head{display:flex;justify-content:space-between;gap:10px;align-items:center}
+  .event-name{font-weight:700}
+  .status{font-size:11px;padding:5px 8px;border-radius:999px}
+  .status.green{background:#e7f5ec;color:var(--green)}
+  .status.amber{background:#fff4dc;color:var(--amber)}
+  .status.red{background:#fdeaea;color:var(--red)}
+  .progress{
+    height:7px;background:#edf2f5;border-radius:999px;overflow:hidden;margin-top:11px
+  }
+  .bar{height:100%;background:var(--blue)}
+  .event-meta{
+    display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:11px;font-size:12px;color:var(--muted)
+  }
+  table{width:100%;border-collapse:collapse}
+  th,td{padding:10px 8px;border-bottom:1px solid #e8eef2;text-align:left;font-size:12px;vertical-align:top}
+  th{color:var(--muted);font-weight:600;background:#fafcfd}
+  .pill{font-size:11px;padding:4px 7px;border-radius:999px;background:#eef5f9;color:#35576c;display:inline-block}
+  .risk-list{display:grid;gap:10px}
+  .risk{
+    border-left:4px solid var(--amber);
+    background:#fffaf0;
+    padding:11px 12px;
+    border-radius:7px;
+    font-size:13px;
+  }
+  .risk.high{border-left-color:var(--red);background:#fff4f4}
+  .story{
+    border:1px dashed #bcd3df;
+    border-radius:9px;
+    padding:12px;
+    margin-bottom:10px;
+    font-size:13px;
+  }
+  .story strong{display:block;color:var(--navy);margin-bottom:4px}
+  .toolbar{
+    display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px
+  }
+  .toolbar input,.toolbar select{
+    border:1px solid #cbdbe5;border-radius:7px;padding:9px 10px;background:#fff;font-size:12px
+  }
+  .toolbar input{flex:1;min-width:180px}
+  .small{font-size:12px;color:var(--muted)}
+  .footer-note{
+    margin-top:18px;font-size:11px;color:var(--muted)
+  }
+  .view{display:none}
+  .view.active{display:block}
+  @media(max-width:950px){
+    .shell{grid-template-columns:1fr}
+    aside{display:none}
+    .kpis,.two-col{grid-template-columns:1fr 1fr}
+  }
+  @media(max-width:650px){
+    main{padding:18px}
+    .kpis,.two-col{grid-template-columns:1fr}
+    .event-meta{grid-template-columns:1fr}
+  }
+</style>
+</head>
+<body>
+<div class="shell">
+  <aside>
+    <div class="brand">UNICEF Conference Coordination</div>
+    <div class="subbrand">Prototype dashboard for coordinating child-focused engagement across COP31, DIHAD and the Water Conference.</div>
+    <nav>
+      <button class="active" data-view="overview">Overview</button>
+      <button data-view="events">Event Tracker</button>
+      <button data-view="stakeholders">Stakeholders</button>
+      <button data-view="sessions">Session Planner</button>
+      <button data-view="stories">Stories & Reporting</button>
+      <button data-view="risks">Risks & Follow-up</button>
+    </nav>
+  </aside>
+
+  <main>
+    <section id="overview" class="view active">
+      <div class="topbar">
+        <div>
+          <h1>Conference Coordination Overview</h1>
+          <div class="subtitle">One operational view across three major events, with emphasis on child-focused engagement, stakeholder alignment and reporting.</div>
+        </div>
+        <div class="badge">Prototype • Illustrative data</div>
+      </div>
+
+      <div class="grid kpis">
+        <div class="card">
+          <div class="kpi-label">Events tracked</div>
+          <div class="kpi-value">3</div>
+          <div class="kpi-note">COP31, DIHAD, Water Conference</div>
+        </div>
+        <div class="card">
+          <div class="kpi-label">Stakeholders</div>
+          <div class="kpi-value">27</div>
+          <div class="kpi-note">Government, private sector, UN and youth</div>
+        </div>
+        <div class="card">
+          <div class="kpi-label">Sessions in development</div>
+          <div class="kpi-value">8</div>
+          <div class="kpi-note">4 require follow-up this week</div>
+        </div>
+        <div class="card">
+          <div class="kpi-label">Stories captured</div>
+          <div class="kpi-value">12</div>
+          <div class="kpi-note">Across policy, partnerships and youth voice</div>
+        </div>
+      </div>
+
+      <div class="grid two-col">
+        <div class="card">
+          <h2 class="section-title">Event readiness</h2>
+
+          <div class="event">
+            <div class="event-head">
+              <div class="event-name">COP31 — Türkiye</div>
+              <span class="status amber">Planning</span>
+            </div>
+            <div class="progress"><div class="bar" style="width:62%"></div></div>
+            <div class="event-meta">
+              <div><strong>Focus:</strong><br>Climate, children and policy engagement</div>
+              <div><strong>Open actions:</strong><br>6</div>
+              <div><strong>Next milestone:</strong><br>Session concept review</div>
+            </div>
+          </div>
+
+          <div class="event">
+            <div class="event-head">
+              <div class="event-name">DIHAD — UAE</div>
+              <span class="status green">On track</span>
+            </div>
+            <div class="progress"><div class="bar" style="width:78%"></div></div>
+            <div class="event-meta">
+              <div><strong>Focus:</strong><br>Humanitarian partnerships and child outcomes</div>
+              <div><strong>Open actions:</strong><br>3</div>
+              <div><strong>Next milestone:</strong><br>Speaker confirmation</div>
+            </div>
+          </div>
+
+          <div class="event">
+            <div class="event-head">
+              <div class="event-name">Water Conference — UAE</div>
+              <span class="status amber">Planning</span>
+            </div>
+            <div class="progress"><div class="bar" style="width:49%"></div></div>
+            <div class="event-meta">
+              <div><strong>Focus:</strong><br>Water security, WASH and children</div>
+              <div><strong>Open actions:</strong><br>8</div>
+              <div><strong>Next milestone:</strong><br>Stakeholder mapping</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2 class="section-title">Priority follow-ups</h2>
+          <div class="risk-list">
+            <div class="risk high"><strong>High:</strong> Confirm government participation for child-focused water session.</div>
+            <div class="risk"><strong>Medium:</strong> Consolidate updates from event organizers into one weekly briefing.</div>
+            <div class="risk"><strong>Medium:</strong> Identify youth speakers and verify safeguarding requirements.</div>
+            <div class="risk"><strong>Medium:</strong> Prepare reporting template before the first event begins.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="footer-note">This dashboard is a concept prototype designed to show how the internship could turn three separate events into one coordinated workflow.</div>
+    </section>
+
+    <section id="events" class="view">
+      <div class="topbar">
+        <div><h1>Event Tracker</h1><div class="subtitle">Track facts, deadlines, agendas and UNICEF engagement across all three conferences.</div></div>
+        <div class="badge">Central event view</div>
+      </div>
+      <div class="card">
+        <div class="toolbar">
+          <input id="eventSearch" placeholder="Search event, milestone or owner..." />
+          <select><option>All events</option><option>COP31</option><option>DIHAD</option><option>Water Conference</option></select>
+          <select><option>All statuses</option><option>On track</option><option>At risk</option><option>Pending</option></select>
+        </div>
+        <table id="eventTable">
+          <thead><tr><th>Event</th><th>Milestone</th><th>Owner</th><th>Status</th><th>Action</th></tr></thead>
+          <tbody>
+            <tr><td>COP31</td><td>Child-focused session concept</td><td>Programme Team</td><td><span class="pill">In review</span></td><td>Consolidate comments</td></tr>
+            <tr><td>DIHAD</td><td>Government participation</td><td>Partnerships</td><td><span class="pill">Pending</span></td><td>Follow up with focal points</td></tr>
+            <tr><td>Water Conference</td><td>Stakeholder map</td><td>Intern / Programme</td><td><span class="pill">In progress</span></td><td>Validate private-sector list</td></tr>
+            <tr><td>COP31</td><td>Story capture framework</td><td>Communications</td><td><span class="pill">Drafted</span></td><td>Align with reporting needs</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="stakeholders" class="view">
+      <div class="topbar">
+        <div><h1>Stakeholder Map</h1><div class="subtitle">Maintain one record of government, private-sector, UN and youth engagement.</div></div>
+        <div class="badge">Relationship intelligence</div>
+      </div>
+      <div class="card">
+        <table>
+          <thead><tr><th>Stakeholder</th><th>Type</th><th>Event</th><th>Child-focused interest</th><th>Next step</th></tr></thead>
+          <tbody>
+            <tr><td>Government focal point</td><td>Government</td><td>All</td><td>Water security and youth participation</td><td>Confirm engagement scope</td></tr>
+            <tr><td>Private-sector partner</td><td>Corporate</td><td>DIHAD</td><td>Innovation and programme support</td><td>Schedule briefing</td></tr>
+            <tr><td>Youth representative</td><td>Youth</td><td>COP31</td><td>Climate voice and participation</td><td>Confirm availability</td></tr>
+            <tr><td>Academic expert</td><td>Academia</td><td>Water Conference</td><td>Evidence on WASH outcomes</td><td>Request speaking topic</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="sessions" class="view">
+      <div class="topbar">
+        <div><h1>Session Planner</h1><div class="subtitle">Turn ideas into ready-to-deliver child-focused sessions and activities.</div></div>
+        <div class="badge">Programme design</div>
+      </div>
+      <div class="grid two-col">
+        <div class="card">
+          <h2 class="section-title">Session pipeline</h2>
+          <table>
+            <thead><tr><th>Session</th><th>Event</th><th>Stage</th></tr></thead>
+            <tbody>
+              <tr><td>Children and climate resilience</td><td>COP31</td><td><span class="pill">Concept</span></td></tr>
+              <tr><td>Water security through a child lens</td><td>Water Conference</td><td><span class="pill">Design</span></td></tr>
+              <tr><td>Humanitarian innovation for children</td><td>DIHAD</td><td><span class="pill">Speaker outreach</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="card">
+          <h2 class="section-title">Session quality checklist</h2>
+          <div class="story"><strong>Clear child outcome</strong>What should change for children because this session happened?</div>
+          <div class="story"><strong>Right voices represented</strong>Government, private sector, experts and youth included where relevant.</div>
+          <div class="story"><strong>Actionable close</strong>Each session ends with commitments, next steps or partnership opportunities.</div>
+        </div>
+      </div>
+    </section>
+
+    <section id="stories" class="view">
+      <div class="topbar">
+        <div><h1>Stories & Reporting</h1><div class="subtitle">Capture what happened, why it matters and how UAE engagement contributed.</div></div>
+        <div class="badge">Impact capture</div>
+      </div>
+      <div class="grid two-col">
+        <div class="card">
+          <h2 class="section-title">Story pipeline</h2>
+          <div class="story"><strong>Policy story</strong>A government commitment that could improve water or climate outcomes for children.</div>
+          <div class="story"><strong>Partnership story</strong>A new collaboration formed between UNICEF, government or the private sector.</div>
+          <div class="story"><strong>Youth voice story</strong>A child's or young person's perspective that shaped discussion.</div>
+          <div class="story"><strong>Programme story</strong>A concrete activity, session or intervention worth documenting.</div>
+        </div>
+        <div class="card">
+          <h2 class="section-title">Reporting structure</h2>
+          <table>
+            <tbody>
+              <tr><th>What happened?</th><td>Concise factual summary</td></tr>
+              <tr><th>Why does it matter?</th><td>Relevance to children and UNICEF priorities</td></tr>
+              <tr><th>Who was involved?</th><td>Stakeholders and roles</td></tr>
+              <tr><th>What is next?</th><td>Commitments, follow-up and ownership</td></tr>
+              <tr><th>Evidence</th><td>Quotes, photos, decisions or outputs</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section id="risks" class="view">
+      <div class="topbar">
+        <div><h1>Risks & Follow-up</h1><div class="subtitle">Surface issues early and make ownership visible.</div></div>
+        <div class="badge">No missed actions</div>
+      </div>
+      <div class="card">
+        <table>
+          <thead><tr><th>Risk</th><th>Event</th><th>Impact</th><th>Mitigation</th><th>Owner</th></tr></thead>
+          <tbody>
+            <tr><td>Late agenda changes</td><td>All</td><td>High</td><td>Weekly verification with organizers</td><td>Intern / Programme</td></tr>
+            <tr><td>Unconfirmed speakers</td><td>DIHAD</td><td>Medium</td><td>Maintain backup list</td><td>Partnerships</td></tr>
+            <tr><td>Stories not documented</td><td>All</td><td>High</td><td>Use live story capture template</td><td>Communications</td></tr>
+            <tr><td>Duplicate stakeholder outreach</td><td>All</td><td>Medium</td><td>Centralize contact and engagement history</td><td>Programme Team</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+</div>
+
+<script>
+  const buttons = document.querySelectorAll('nav button');
+  const views = document.querySelectorAll('.view');
+  buttons.forEach(btn => {
+    btn.addEventListener('click', () => {
+      buttons.forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      views.forEach(v => v.classList.remove('active'));
+      document.getElementById(btn.dataset.view).classList.add('active');
+    });
+  });
+
+  const search = document.getElementById('eventSearch');
+  if(search){
+    search.addEventListener('input', function(){
+      const q = this.value.toLowerCase();
+      document.querySelectorAll('#eventTable tbody tr').forEach(row => {
+        row.style.display = row.innerText.toLowerCase().includes(q) ? '' : 'none';
+      });
+    });
+  }
+</script>
+</body>
+</html>
